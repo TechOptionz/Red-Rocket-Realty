@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { PAGES, PHOTOS, SEARCH } from "@/data/rr-data";
 import Photo from "@/components/Photo";
+import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 
 const LABELS = ["Your situation", "Property type", "Rooms", "Location", "Timing", "Notes", "Your details"];
 const INTENTS = [["Thinking of selling", "I want to know what my home is worth"], ["Ready to sell now", "I want to list in the next few weeks"], ["Investor", "Sale or rental appraisal for an investment property"], ["Just curious", "No plans yet, keep me informed"]];
@@ -14,6 +15,7 @@ export default function AppraisalClient() {
   const [v, setV] = useState({ intent: "", type: "", beds: "", baths: "", cars: "", address: "", suburb: "", timing: "", notes: "" });
   const [done, setDone] = useState(false);
   const [first, setFirst] = useState("");
+  const enq = useEnquiry("appraisal");
   const total = 7;
   const pick = (k: keyof typeof v, val: string, advance?: boolean) => { setV({ ...v, [k]: val }); if (advance) setStep((s) => Math.min(total, s + 1)); };
   const choice = (k: keyof typeof v, val: string, children: React.ReactNode, advance?: boolean, cls = "choice") => (
@@ -98,7 +100,7 @@ export default function AppraisalClient() {
             </div>
           )}
           {!done && step === 7 && (
-            <form key="s7" className="anim-in" style={{ display: "grid", gap: 20 }} onSubmit={(e) => { e.preventDefault(); const n = String(new FormData(e.currentTarget).get("name") || "").trim(); setFirst(n.split(" ")[0] || "there"); setDone(true); }}>
+            <form key="s7" className="anim-in" style={{ display: "grid", gap: 20 }} onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); if (await enq.send(fd, v)) { setFirst(String(fd.get("name") || "").trim().split(" ")[0] || "there"); setDone(true); } }}>
               <h2 className="ap__q">Where should we send the appraisal?</h2>
               <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))" }}>
                 <label className="field field--sm">Full name<input name="name" required autoComplete="name" className="input input--md" style={{ height: 56, borderRadius: 14, padding: "0 18px", fontSize: 16 }} /></label>
@@ -106,8 +108,10 @@ export default function AppraisalClient() {
               </div>
               <label className="field field--sm">Email<input name="email" type="email" required autoComplete="email" className="input input--md" style={{ height: 56, borderRadius: 14, padding: "0 18px", fontSize: 16 }} /></label>
               <label className="check"><input type="checkbox" required /><span>I agree to be contacted about this appraisal and have read the <a href="https://redrocketrealty.com.au/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+              <Honeypot />
+              <FormError error={enq.error} />
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-                <button type="submit" className="pill pill--red pill--lg" style={{ padding: "0 30px" }}>Request my appraisal</button>
+                <button type="submit" disabled={enq.busy} className="pill pill--red pill--lg" style={{ padding: "0 30px" }}>{enq.busy ? "Sending…" : "Request my appraisal"}</button>
                 <span style={{ fontSize: 13, color: "var(--grey)" }}>We reply within one business day.</span>
               </div>
             </form>

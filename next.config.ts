@@ -5,7 +5,7 @@ const YEAR = 60 * 60 * 24 * 365;
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Native / optional-native deps of the feed importer stay as plain node_modules requires on the server.
-  serverExternalPackages: ["ssh2", "ssh2-sftp-client", "sharp"],
+  serverExternalPackages: ["ssh2", "ssh2-sftp-client", "sharp", "nodemailer"],
   // Lets a production build run alongside `next dev` (which owns .next) without clobbering it.
   distDir: process.env.RR_DIST_DIR || ".next",
   images: {

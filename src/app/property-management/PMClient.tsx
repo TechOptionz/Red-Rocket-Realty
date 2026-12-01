@@ -6,6 +6,7 @@ import Crumb from "@/components/Crumb";
 import Lines from "@/components/Lines";
 import Success from "@/components/Success";
 import Photo from "@/components/Photo";
+import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 
 const SERVICES: [string, string][] = [
   ["Marketing and leasing", "Professional photos, listing on the major portals and our site, open times run by our leasing officer, and applications screened within 48 hours."],
@@ -22,6 +23,7 @@ export default function PMClient() {
   const [rent, setRent] = useState(650);
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
+  const enq = useEnquiry("management");
   const annual = rent * 52;
   const y = (annual / value) * 100;
   const pmTeam = TEAM.filter((t) => ["Property Management", "Leasing", "Inspections"].includes(t.dept));
@@ -117,7 +119,7 @@ export default function PMClient() {
             <blockquote data-reveal style={{ margin: 0, padding: "24px 0 0", borderTop: "1px solid rgba(17,19,24,.14)", display: "grid", gap: 10 }}><p style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-.01em", lineHeight: 1.4 }}>&quot;Found tenants when another agent could not. Careful vetting and a thorough inventory.&quot;</p><footer style={{ fontSize: 13, fontWeight: 700, color: "var(--grey)", textTransform: "uppercase", letterSpacing: ".08em" }}>Jan · landlord</footer></blockquote>
           </div>
           {!sent ? (
-            <form data-reveal className="light-form" onSubmit={(e) => { e.preventDefault(); setName(String(new FormData(e.currentTarget).get("name") || "there").split(" ")[0]); setSent(true); }}>
+            <form data-reveal className="light-form" onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); if (await enq.send(fd)) { setName(String(fd.get("name") || "there").trim().split(" ")[0]); setSent(true); } }}>
               <label className="field field--dark" style={{ color: "var(--grey)" }}>Property address<input name="address" required autoComplete="street-address" className="input input--md" /></label>
               <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,140px),1fr))" }}>
                 <label className="field field--dark" style={{ color: "var(--grey)" }}>Type<select name="type" className="input input--md"><option>House</option><option>Townhouse</option><option>Unit</option></select></label>
@@ -129,7 +131,9 @@ export default function PMClient() {
                 <label className="field field--dark" style={{ color: "var(--grey)" }}>Phone<input name="phone" type="tel" required autoComplete="tel" className="input input--md" /></label>
               </div>
               <label className="field field--dark" style={{ color: "var(--grey)" }}>Email<input name="email" type="email" required autoComplete="email" className="input input--md" /></label>
-              <button type="submit" className="pill pill--red" style={{ justifyContent: "center" }}>Request rental appraisal</button>
+              <Honeypot />
+              <FormError error={enq.error} />
+              <button type="submit" disabled={enq.busy} className="pill pill--red" style={{ justifyContent: "center" }}>{enq.busy ? "Sending…" : "Request rental appraisal"}</button>
               <div style={{ fontSize: 12, lineHeight: 1.5, color: "var(--grey)" }}>We reply within one business day. By sending you agree to our <a href="https://redrocketrealty.com.au/privacy-policy/" target="_blank" rel="noopener" style={{ color: "var(--ink)", fontWeight: 700 }}>Privacy Policy</a>.</div>
             </form>
           ) : (

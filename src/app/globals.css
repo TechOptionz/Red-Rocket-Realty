@@ -260,6 +260,11 @@ select.input { appearance: none; -webkit-appearance: none; cursor: pointer; }
 /* Inline error message: icon + text in the error colour, never brand red. */
 .field__error { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--error); }
 .field__error::before { content: "\26A0"; font-size: 14px; line-height: 1; }
+/* Website forms that send email (components/Enquiry.tsx): the bot-trap field, the "did not send" message, the busy button. */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.form-error { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--error); }
+.form-error--light { color: #ffb4a1; }
+.pill:disabled { opacity: .6; cursor: default; }
 .success { display: grid; gap: 16px; align-content: start; }
 .success__tick { width: 56px; height: 56px; border-radius: 50%; background: var(--brand-red); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 800; }
 .success__title { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }

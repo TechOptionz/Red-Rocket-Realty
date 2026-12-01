@@ -7,6 +7,7 @@ import Lines from "@/components/Lines";
 import RentalSearch from "./RentalSearch";
 import Success from "@/components/Success";
 import Photo from "@/components/Photo";
+import { FormError, Honeypot, shrinkImage, useEnquiry } from "@/components/Enquiry";
 
 const STEPS: [string, string][] = [
   ["Inspect", "Attend a published open time or book a private viewing with the leasing officer. Bring photo ID."],
@@ -27,6 +28,13 @@ export default function RentClient() {
   const [open, setOpen] = useState(0);
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
+  const enq = useEnquiry("maintenance");
+  // Phone photos are far larger than a request may carry, so they are resized in the browser before sending.
+  const shrinkPhotos = async (fd: FormData) => {
+    const photos = fd.getAll("photos").filter((f): f is File => typeof f !== "string" && f.size > 0);
+    fd.delete("photos");
+    for (const f of await Promise.all(photos.map((p) => shrinkImage(p)))) fd.append("photos", f, f.name);
+  };
   return (
     <main>
       <section className="hero" style={{ minHeight: "80svh" }}>
@@ -99,7 +107,7 @@ export default function RentClient() {
             <a data-reveal href={CONTACT.phoneHref} className="phone-big"><span aria-hidden="true" />{CONTACT.phone}</a>
           </div>
           {!sent ? (
-            <form data-reveal className="light-form light-form--tint" onSubmit={(e) => { e.preventDefault(); setName(String(new FormData(e.currentTarget).get("name") || "there").split(" ")[0]); setSent(true); }}>
+            <form data-reveal className="light-form light-form--tint" onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); if (await enq.send(fd, {}, shrinkPhotos)) { setName(String(fd.get("name") || "there").trim().split(" ")[0]); setSent(true); } }}>
               <div className="form-grid">
                 <label className="field field--sm">Your name<input name="name" required autoComplete="name" className="input input--md" /></label>
                 <label className="field field--sm">Phone<input name="phone" type="tel" required autoComplete="tel" className="input input--md" /></label>
@@ -110,9 +118,11 @@ export default function RentClient() {
                 <label className="field field--sm">Urgency<select name="urgency" className="input input--md">{["Routine", "Soon · affects daily use", "Urgent · safety or damage risk"].map((o) => <option key={o}>{o}</option>)}</select></label>
               </div>
               <label className="field field--sm">Describe the problem<textarea name="desc" required rows={4} placeholder="Where it is, what happens, when it started." className="input input--md" /></label>
-              <label className="field field--sm">Photos <span className="opt">(optional)</span><input name="photos" type="file" accept="image/*" multiple style={{ font: "500 14px var(--font)", color: "var(--grey-2)", maxWidth: "100%", minWidth: 0 }} /></label>
+              <label className="field field--sm">Photos <span className="opt">(optional, up to 5)</span><input name="photos" type="file" accept="image/*" multiple style={{ font: "500 14px var(--font)", color: "var(--grey-2)", maxWidth: "100%", minWidth: 0 }} /></label>
               <label className="check"><input name="entry" type="checkbox" />A tradesperson may enter with the office key if I&apos;m not home (with the notice required by the RTA).</label>
-              <button type="submit" className="pill pill--red" style={{ justifyContent: "center" }}>Send maintenance request</button>
+              <Honeypot />
+              <FormError error={enq.error} />
+              <button type="submit" disabled={enq.busy} className="pill pill--red" style={{ justifyContent: "center" }}>{enq.busy ? "Sending…" : "Send maintenance request"}</button>
             </form>
           ) : (
             <div className="light-form light-form--tint" style={{ padding: "clamp(24px,3vw,40px)" }}>

@@ -8,6 +8,7 @@ import Lines from "@/components/Lines";
 import Success from "@/components/Success";
 import { SocialIcon } from "@/components/SocialIcons";
 import Photo from "@/components/Photo";
+import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 
 const OWNERS: Record<string, string> = { Selling: "the sales team", Buying: "the sales team", Renting: "the leasing team", "Property management": "the property management team", Maintenance: "your property manager", Other: "reception" };
 const PH: Record<string, string> = { Selling: "e.g. Thinking of selling our 4-bed in Rochedale South next year.", Buying: "e.g. Looking for a 3-bed house in Underwood or Springwood under $900k.", Renting: "e.g. Can I arrange a private inspection for the Shailer Park rental?", "Property management": "e.g. Considering changing agents for my Woodridge unit.", Maintenance: "e.g. Hot water system not heating at ...", Other: "How can we help?" };
@@ -22,6 +23,7 @@ export default function ContactClient() {
   }, [sp]);
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
+  const enq = useEnquiry("contact");
   const channels = [
     { k: "Sales", v: CONTACT.email, sub: "Buying, selling, appraisals and offers.", href: "mailto:" + CONTACT.email },
     { k: "Leasing", v: CONTACT.leasingPhone, sub: "Bhavani Vakity · inspections and applications.", href: "tel:+61439752326" },
@@ -63,7 +65,7 @@ export default function ContactClient() {
               <p className="body" style={{ maxWidth: "50ch" }}>Pick a topic so it lands with the right person. We reply within one business day.</p>
             </div>
             {!sent ? (
-              <form style={{ display: "grid", gap: 14 }} onSubmit={(e) => { e.preventDefault(); setName(String(new FormData(e.currentTarget).get("name") || "there").split(" ")[0]); setSent(true); }}>
+              <form style={{ display: "grid", gap: 14 }} onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); if (await enq.send(fd, { topic })) { setName(String(fd.get("name") || "there").trim().split(" ")[0]); setSent(true); } }}>
                 <div role="radiogroup" aria-label="Topic" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {Object.keys(OWNERS).map((t) => <button key={t} type="button" role="radio" aria-checked={topic === t} className="chip chip--white" data-on={topic === t ? "1" : "0"} onClick={() => setTopic(t)}>{t}</button>)}
                 </div>
@@ -74,7 +76,9 @@ export default function ContactClient() {
                 <label className="field field--dark" style={{ color: "var(--grey)" }}>Email<input name="email" type="email" required autoComplete="email" className="input input--md" /></label>
                 <label className="field field--dark" style={{ color: "var(--grey)" }}>Message<textarea name="message" required rows={5} placeholder={PH[topic]} className="input input--md" /></label>
                 <label className="check"><input type="checkbox" required /><span>I agree to be contacted and have read the <a href="https://redrocketrealty.com.au/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-                <button type="submit" className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }}>Send message</button>
+                <Honeypot />
+                <FormError error={enq.error} />
+                <button type="submit" disabled={enq.busy} className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }}>{enq.busy ? "Sending…" : "Send message"}</button>
               </form>
             ) : (
               <div style={{ padding: 32, borderRadius: 24, background: "var(--bg)" }}>

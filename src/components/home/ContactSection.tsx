@@ -3,10 +3,12 @@ import { useState } from "react";
 import { CONTACT } from "@/data/rr-data";
 import Lines from "@/components/Lines";
 import Success from "@/components/Success";
+import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 
 export default function ContactSection() {
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
+  const enq = useEnquiry("contact");
   return (
     <section id="contact" className="section section--bg">
       <div className="cols2">
@@ -29,7 +31,7 @@ export default function ContactSection() {
         </div>
         <div data-reveal className="contact-card" style={{ transitionDelay: ".1s" }}>
           {!sent ? (
-            <form style={{ display: "grid", gap: 16 }} onSubmit={(e) => { e.preventDefault(); setName(String(new FormData(e.currentTarget).get("first") || "")); setSent(true); }}>
+            <form style={{ display: "grid", gap: 16 }} onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const first = String(fd.get("first") || "").trim(); if (await enq.send(fd, { name: (first + " " + String(fd.get("last") || "")).trim(), topic: "General" })) { setName(first); setSent(true); } }}>
               <div className="h4" style={{ marginBottom: 8 }}>Send us a message</div>
               <div className="form-grid form-grid--16">
                 <label className="field">First name<input name="first" required autoComplete="given-name" className="input" /></label>
@@ -39,7 +41,9 @@ export default function ContactSection() {
               <label className="field">Phone <span className="opt">(optional)</span><input name="phone" type="tel" autoComplete="tel" className="input" /></label>
               <label className="field">Message<textarea name="message" required rows={4} className="input" /></label>
               <label className="check"><input type="checkbox" required /><span>I agree to Red Rocket Realty storing my details to respond to this enquiry, as described in the <a href="https://redrocketrealty.com.au/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-              <button type="submit" className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }}>Submit</button>
+              <Honeypot />
+              <FormError error={enq.error} />
+              <button type="submit" disabled={enq.busy} className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }}>{enq.busy ? "Sending…" : "Submit"}</button>
             </form>
           ) : (
             <Success title="Message received." onReset={() => setSent(false)} style={{ minHeight: 320, alignContent: "center" }}>

@@ -91,6 +91,38 @@ cards paint instantly and no visitor waits on a cold resize. If the optimizer ev
 to LockedOn's own file instead of showing broken. LockedOn deletes rendered sizes after 180 days; the original stays,
 and the next request re-renders it.
 
+## Email from the website forms
+
+Every form posts to `/api/enquiry`, which works out the recipients on the server and sends one email. The browser
+never supplies an address to send to.
+
+| Form | Goes to |
+|---|---|
+| Enquiry form on a property page | That listing's agents, as shown on the page (one, two or more). Rentals go to the rentals team address. |
+| Appraisal, contact (both), rental maintenance, property management | The address in `ENQUIRIES_EMAIL` |
+
+A property enquiry falls back to `ENQUIRIES_EMAIL` if a listing has no agent with an email address. Reply-To is the
+visitor, so staff can answer with Reply.
+
+**Setup**
+
+1. Choose one provider and fill in its variables (see `.env.example`), locally and in Vercel:
+   - `MAIL_PROVIDER=resend` with `RESEND_API_KEY`
+   - `MAIL_PROVIDER=sendgrid` with `SENDGRID_API_KEY`
+   - `MAIL_PROVIDER=smtp` with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (an existing mailbox)
+2. Set `MAIL_FROM` (an address that provider may send from) and `ENQUIRIES_EMAIL`.
+3. Set `MAIL_TEST_INBOX` while testing: every email is redirected to that inbox, the subject starts with `[TEST]`,
+   and the body states who it would have gone to. Remove it to go live.
+4. Optional but recommended: run `supabase/migrations/20261201000000_enquiries.sql`. It keeps a record of each
+   enquiry, its recipients and whether it was sent (so nothing is lost if the provider is down), and enables a
+   limit of 8 submissions per connection per 10 minutes.
+
+Until a provider is configured, the forms tell the visitor the message could not be sent and to call the office.
+
+**Code**: `src/lib/mail/send.ts` (providers, test inbox), `src/lib/mail/enquiry.ts` (fields, recipients, wording),
+`src/lib/listings/agents.ts` (a listing's contact people, shared with the property page), `src/components/Enquiry.tsx`
+(the form hook, error message and photo resizing).
+
 ## Notes carried over from the prototype
 
 - Forms (contact, enquiry, appraisal, maintenance, offer, alerts) are client-side only and show a

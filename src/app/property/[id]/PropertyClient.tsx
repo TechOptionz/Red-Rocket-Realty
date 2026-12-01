@@ -2,7 +2,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CONTACT, PAGES, agentByName, decorate, formatRent, isRental, isSoldListing, specs, telHref, type Listing } from "@/data/rr-data";
+import { CONTACT, PAGES, decorate, formatRent, isRental, isSoldListing, specs, type Listing } from "@/data/rr-data";
+import { listingAgents } from "@/lib/listings/agents";
+import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 import { icsFile, icsFor, icsTimedEvent } from "@/lib/ics";
 import { availableLabel, fmtDate, fmtDay, fmtRange, fmtRelDay, fmtTime, upcomingInspections } from "@/lib/listings/flags";
 import Lines from "@/components/Lines";
@@ -18,7 +20,6 @@ import { useListings, useNow } from "@/components/ListingsProvider";
 
 const STRIPE = "repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 12px,transparent 12px 24px)";
 const money = (n: number) => "$" + Math.round(n).toLocaleString("en-AU");
-const phone = (n?: string) => { const d = (n || "").replace(/\D/g, ""); return d.length === 10 && d.startsWith("04") ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)} ${d.slice(6)}` : n || ""; };
 const yesNo = (v?: boolean) => (v === undefined ? null : v ? "Yes" : "No");
 
 const ICON = {
@@ -95,6 +96,7 @@ export default function PropertyClient({ p }: { p: Listing }) {
   const idx = useListings();
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
+  const enq = useEnquiry("property");
   const [shareLabel, setShareLabel] = useState("Share");
   const [lb, setLb] = useState<number | null>(null);
   const [fp, setFp] = useState<number | null>(null);
@@ -108,17 +110,8 @@ export default function PropertyClient({ p }: { p: Listing }) {
   const priceText = feed ? p.price || "" : isRent ? formatRent(p.rent!) : isSold ? (p.price && /\d/.test(p.price) ? p.price : "Sold") : p.price || "";
   const placeLine = p.suburb + " " + (p.state || "QLD") + (p.postcode ? " " + p.postcode : "");
 
-  // Listing agents: from the feed (matched to the team for headshot and title), else the static agent field.
-  const toAgent = (n: string, ph?: string, em?: string) => {
-    const t = agentByName(n);
-    const mobile = phone(ph || t?.mobile);
-    return { name: n, role: t?.role || "Sales", mobile, tel: telHref(mobile), email: em || t?.email || CONTACT.email, first: n.split(" ")[0], photo: t?.photo || "" };
-  };
-  const rentals = { name: "Red Rocket Realty Rentals", role: "Rentals and inspections", mobile: CONTACT.phone, tel: CONTACT.phoneHref, email: CONTACT.inspections, first: "Our rentals team", photo: "" };
-  const agents = isRent ? [rentals]
-    : p.agents?.length ? p.agents.slice(0, 4).map((a) => toAgent(a.name, a.phone, a.email))
-    : p.agent ? [toAgent(p.agent)]
-    : [toAgent("Parnam Singh Heir", "0434289285", "parnam@redrocketrealty.com.au")];
+  // The contact people for this listing; the enquiry form below emails exactly these people (see lib/listings/agents).
+  const agents = listingAgents(p);
   const agent = agents[0];
 
   const photos = p.photos && p.photos.length ? p.photos : p.photo ? [p.photo] : [];
@@ -382,16 +375,17 @@ export default function PropertyClient({ p }: { p: Listing }) {
                 ))}
               </div>
               {!sent ? (
-                <form className="enquire__form" onSubmit={(e) => { e.preventDefault(); setName(String(new FormData(e.currentTarget).get("name") || "").split(" ")[0]); setSent(true); }}>
+                <form className="enquire__form" onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); if (await enq.send(fd)) { setName(String(fd.get("name") || "").trim().split(" ")[0]); setSent(true); } }}>
                   <label className="field field--dark">Full name<input name="name" required autoComplete="name" className="input input--dark" /></label>
                   <div className="enquire__row">
                     <label className="field field--dark">Email<input name="email" type="email" required autoComplete="email" className="input input--dark" /></label>
                     <label className="field field--dark"><span>Phone <span className="opt">(optional)</span></span><input name="phone" type="tel" autoComplete="tel" className="input input--dark" /></label>
                   </div>
                   <label className="field field--dark">Message<textarea name="comments" required rows={2} placeholder={"I’d like to know more about " + p.address + "."} className="input input--dark" /></label>
-                  <input type="hidden" name="property" value={p.address} />
-                  <input type="hidden" name="listingId" value={p.listingId || p.id} />
-                  <button type="submit" className="pill pill--red" style={{ justifyContent: "center" }}>{"Email " + (isRent ? "the rentals team" : agent.first)}</button>
+                  <input type="hidden" name="listing" value={p.id} />
+                  <Honeypot />
+                  <FormError error={enq.error} light />
+                  <button type="submit" disabled={enq.busy} className="pill pill--red" style={{ justifyContent: "center" }}>{enq.busy ? "Sending…" : "Email " + (isRent ? "the rentals team" : agent.first)}</button>
                   <div style={{ fontSize: 12, lineHeight: 1.5, color: "var(--grey-3)" }}>By sending you agree to our <a href="https://redrocketrealty.com.au/privacy-policy/" target="_blank" rel="noopener" style={{ color: "var(--grey-light)", fontWeight: 700 }}>Privacy Policy</a>.</div>
                 </form>
               ) : (
