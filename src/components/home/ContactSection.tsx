@@ -38,7 +38,7 @@ export default function ContactSection() {
                 <label className="field">Last name<input name="last" required autoComplete="family-name" className="input" /></label>
               </div>
               <label className="field">Email<input name="email" type="email" required autoComplete="email" className="input" /></label>
-              <label className="field">Phone <span className="opt">(optional)</span><input name="phone" type="tel" autoComplete="tel" className="input" /></label>
+              <label className="field">Phone<input name="phone" type="tel" required autoComplete="tel" className="input" /></label>
               <label className="field">Message<textarea name="message" required rows={4} className="input" /></label>
               <label className="check"><input type="checkbox" required /><span>I agree to Red Rocket Realty storing my details to respond to this enquiry, as described in the <a href="https://redrocketrealty.com.au/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
               <Honeypot />

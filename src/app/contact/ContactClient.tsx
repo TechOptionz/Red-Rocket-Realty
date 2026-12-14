@@ -71,7 +71,7 @@ export default function ContactClient() {
                 </div>
                 <div className="form-grid">
                   <label className="field field--dark" style={{ color: "var(--grey)" }}>Full name<input name="name" required autoComplete="name" className="input input--md" /></label>
-                  <label className="field field--dark" style={{ color: "var(--grey)" }}>Phone<input name="phone" type="tel" autoComplete="tel" className="input input--md" /></label>
+                  <label className="field field--dark" style={{ color: "var(--grey)" }}>Phone<input name="phone" type="tel" required autoComplete="tel" className="input input--md" /></label>
                 </div>
                 <label className="field field--dark" style={{ color: "var(--grey)" }}>Email<input name="email" type="email" required autoComplete="email" className="input input--md" /></label>
                 <label className="field field--dark" style={{ color: "var(--grey)" }}>Message<textarea name="message" required rows={5} placeholder={PH[topic]} className="input input--md" /></label>

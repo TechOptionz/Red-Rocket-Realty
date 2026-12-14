@@ -50,7 +50,7 @@ const FIELDS: Record<FormKind, Field[]> = {
   contact: [
     { key: "name", label: "Name", required: true },
     { key: "email", label: "Email", required: true, kind: "email" },
-    { key: "phone", label: "Phone" },
+    { key: "phone", label: "Phone", required: true },
     { key: "topic", label: "Topic" },
     { key: "message", label: "Message", required: true, kind: "long" },
   ],
