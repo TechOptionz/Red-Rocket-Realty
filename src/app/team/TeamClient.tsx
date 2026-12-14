@@ -8,6 +8,7 @@ import Crumb from "@/components/Crumb";
 import Lines from "@/components/Lines";
 import { SocialIcon, SocialLinks } from "@/components/SocialIcons";
 import Photo from "@/components/Photo";
+import RmaWidget, { rmaCode } from "@/components/RmaWidget";
 
 export default function TeamClient() {
   const { SALE, LAND, SOLD } = useListings();
@@ -153,6 +154,12 @@ export default function TeamClient() {
                 <div className="row row--wide"><span className="row__k">Office</span><span className="row__v">{CONTACT.address}</span></div>
                 {o.rma ? <div className="row row--wide"><span className="row__k">Reviews</span><span className="row__v"><a href={o.rma} target="_blank" rel="noopener noreferrer">Verified client reviews on RateMyAgent ↗</a></span></div> : null}
               </div>
+              {o.rma && rmaCode(o.rma) ? (
+                <div style={{ display: "grid", gap: 14, minWidth: 0 }}>
+                  <div className="kicker kicker--muted">Reviews for {o.name.split(" ")[0]}</div>
+                  <RmaWidget agent={rmaCode(o.rma)!} href={o.rma} take={5} />
+                </div>
+              ) : null}
               {listings.length > 0 && (
                 <div style={{ display: "grid", gap: 14 }}>
                   <div className="kicker kicker--muted">Current and recent listings</div>
