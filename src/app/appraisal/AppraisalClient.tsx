@@ -3,9 +3,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { PAGES, PHOTOS, SEARCH } from "@/data/rr-data";
 import Photo from "@/components/Photo";
+import AddressField from "@/components/AddressField";
 import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 
-const LABELS = ["Your situation", "Property type", "Rooms", "Location", "Timing", "Notes", "Your details"];
+const LABELS = ["Your situation", "Location", "Property type", "Rooms", "Timing", "Notes", "Your details"];
 const INTENTS = [["Thinking of selling", "I want to know what my home is worth"], ["Ready to sell now", "I want to list in the next few weeks"], ["Investor", "Sale or rental appraisal for an investment property"], ["Just curious", "No plans yet, keep me informed"]];
 const TYPES = ["House", "Townhouse", "Unit", "Land", "Acreage"];
 const TIMINGS = ["As soon as possible", "Within 3 months", "3 to 6 months", "Just researching"];
@@ -21,7 +22,9 @@ export default function AppraisalClient() {
   const choice = (k: keyof typeof v, val: string, children: React.ReactNode, advance?: boolean, cls = "choice") => (
     <button key={val} type="button" className={cls} data-on={v[k] === val ? "1" : "0"} onClick={() => pick(k, val, advance)}>{children}</button>
   );
-  const s4ok = !!(v.address.trim() && v.suburb);
+  const locOk = !!(v.address.trim() && v.suburb);
+  // A suburb filled in from a chosen address may be outside the usual list; show it as an option so it stays selected.
+  const suburbs = v.suburb && v.suburb !== "Other" && !SEARCH.buySuburbs.includes(v.suburb) ? [...SEARCH.buySuburbs, v.suburb].sort() : SEARCH.buySuburbs;
 
   return (
     <main className="section--white">
@@ -57,14 +60,24 @@ export default function AppraisalClient() {
           )}
           {!done && step === 2 && (
             <div key="s2" className="anim-in" style={{ display: "grid", gap: 24 }}>
+              <h2 className="ap__q">Where is the property?</h2>
+              <AddressField label="Street address" value={v.address} onChange={(address) => setV((p) => ({ ...p, address }))}
+                onPick={(a) => setV((p) => ({ ...p, address: a.address, suburb: a.suburb || p.suburb }))}
+                placeholder="Start typing, e.g. 67 Springwood Road" className="input input--md input--xl" />
+              <label className="field field--sm">Suburb<select value={v.suburb} onChange={(e) => setV({ ...v, suburb: e.target.value })} className="input input--md input--xl"><option value="">Choose a suburb</option>{suburbs.map((o) => <option key={o} value={o}>{o}</option>)}<option value="Other">Other · tell us in the notes</option></select></label>
+              <button type="button" className="pill pill--red" disabled={!locOk} style={{ justifySelf: "start", padding: "0 28px", opacity: locOk ? 1 : 0.5 }} onClick={() => setStep(3)}>Continue</button>
+            </div>
+          )}
+          {!done && step === 3 && (
+            <div key="s3" className="anim-in" style={{ display: "grid", gap: 24 }}>
               <h2 className="ap__q">What type of property is it?</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,140px),1fr))", gap: 12 }}>
                 {TYPES.map((t) => choice("type", t, t, true, "choice choice--center"))}
               </div>
             </div>
           )}
-          {!done && step === 3 && (
-            <div key="s3" className="anim-in" style={{ display: "grid", gap: 28 }}>
+          {!done && step === 4 && (
+            <div key="s4" className="anim-in" style={{ display: "grid", gap: 28 }}>
               <h2 className="ap__q">Tell us about the home.</h2>
               {([["Bedrooms", "beds", ["1", "2", "3", "4", "5", "6+"]], ["Bathrooms", "baths", ["1", "2", "3", "4+"]], ["Car spaces", "cars", ["0", "1", "2", "3+"]]] as [string, keyof typeof v, string[]][]).map(([label, k, opts]) => (
                 <div key={k} style={{ display: "grid", gap: 10 }}>
@@ -72,15 +85,7 @@ export default function AppraisalClient() {
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{opts.map((o) => choice(k, o, o, false, "choice choice--pill"))}</div>
                 </div>
               ))}
-              <button type="button" className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }} onClick={() => setStep(4)}>Continue</button>
-            </div>
-          )}
-          {!done && step === 4 && (
-            <div key="s4" className="anim-in" style={{ display: "grid", gap: 24 }}>
-              <h2 className="ap__q">Where is the property?</h2>
-              <label className="field field--sm">Street address<input value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} placeholder="e.g. 67 Springwood Road" autoComplete="street-address" className="input input--md input--xl" /></label>
-              <label className="field field--sm">Suburb<select value={v.suburb} onChange={(e) => setV({ ...v, suburb: e.target.value })} className="input input--md input--xl"><option value="">Choose a suburb</option>{SEARCH.buySuburbs.map((o) => <option key={o} value={o}>{o}</option>)}<option value="Other">Other · tell us in the notes</option></select></label>
-              <button type="button" className="pill pill--red" disabled={!s4ok} style={{ justifySelf: "start", padding: "0 28px", opacity: s4ok ? 1 : 0.5 }} onClick={() => setStep(5)}>Continue</button>
+              <button type="button" className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }} onClick={() => setStep(5)}>Continue</button>
             </div>
           )}
           {!done && step === 5 && (
