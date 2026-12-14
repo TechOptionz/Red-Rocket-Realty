@@ -36,7 +36,7 @@ export type Agent = {
   // Per-person overrides. The live site publishes only the agency's Facebook, Instagram and LinkedIn on every profile.
   socials?: Partial<Record<SocialKind, string>>;
 };
-export type Logo = { id: string; label: string; dark: string; light: string; stackedDark: string; emblemDark: string; headerH: number; footerH: number };
+export type Logo = { id: string; label: string; dark: string; light: string; stackedDark: string; emblemDark: string; headerH: number; footerH: number; /** Lettering-only image: the home intro shows it in place of the typed name, for logos whose type is not a web font. */ wordmark?: string };
 
 // Listing specs/prices below were read from redrocketrealty.com.au; items marked sample:true have illustrative specs.
 const U = '/photos/uploads/'; // headshots are local copies (public/photos/uploads/<yyyy>/<mm>/), no longer hot-linked from the live site
@@ -356,7 +356,12 @@ export const LOGOS: Logo[] = [
   { id: 'rocket-tower', label: 'Rocket Tower', dark: '/brand/logo7-horizontal-dark.png', light: '/brand/logo7-horizontal.png', stackedDark: '/brand/logo7-horizontal-dark.png', emblemDark: '/brand/logo7-emblem.png', headerH: 56, footerH: 68 },
   { id: 'rocket-flight', label: 'Rocket Flight', dark: '/brand/logo3-horizontal-dark.png?v=5', light: '/brand/logo3-horizontal.png?v=5', stackedDark: '/brand/logo3-horizontal-dark.png?v=5', emblemDark: '/brand/logo3-emblem-dark.png?v=2', headerH: 52, footerH: 62 },
   { id: 'rocket-tile', label: 'Rocket Tile', dark: '/brand/logo4-horizontal-dark.png', light: '/brand/logo4-horizontal.png', stackedDark: '/brand/logo4-horizontal-dark.png', emblemDark: '/brand/logo3-emblem-white.png', headerH: 50, footerH: 60 },
+  // Preview: the logo from the current redrocketrealty.com.au (only a 506×200 PNG exists; see scratch notes before launch).
+  { id: 'live-accent', label: 'Current website · red rocket and first letters', dark: '/brand/logo8-horizontal-accent.png', light: '/brand/logo8-tile.png', stackedDark: '/brand/logo8-horizontal-accent.png', emblemDark: '/brand/logo8-emblem-red.png', wordmark: '/brand/logo8-wordmark-accent.png', headerH: 50, footerH: 64 },
+  { id: 'live-white', label: 'Current website · no background', dark: '/brand/logo8-horizontal-dark.png', light: '/brand/logo8-tile.png', stackedDark: '/brand/logo8-horizontal-dark.png', emblemDark: '/brand/logo8-emblem.png', wordmark: '/brand/logo8-wordmark.png', headerH: 50, footerH: 64 },
+  { id: 'live-red', label: 'Current website · red', dark: '/brand/logo8-horizontal-red.png', light: '/brand/logo8-horizontal-red.png', stackedDark: '/brand/logo8-horizontal-red.png', emblemDark: '/brand/logo8-emblem.png', wordmark: '/brand/logo8-wordmark.png', headerH: 50, footerH: 64 },
+  { id: 'live-tile', label: 'Current website · red tile', dark: '/brand/logo8-tile.png', light: '/brand/logo8-tile.png', stackedDark: '/brand/logo8-tile.png', emblemDark: '/brand/logo8-emblem.png', wordmark: '/brand/logo8-wordmark.png', headerH: 50, footerH: 64 },
 ];
-export const DEFAULT_LOGO = 'rocket-tower';
+export const DEFAULT_LOGO = 'live-accent';
 export const getLogo = (): Logo => { let id = DEFAULT_LOGO; try { id = localStorage.getItem('rr-logo') || DEFAULT_LOGO; } catch (e) {} return LOGOS.find(l => l.id === id) || LOGOS[0]; };
 export const setLogo = (id: string) => { try { localStorage.setItem('rr-logo', id); } catch (e) {} window.dispatchEvent(new CustomEvent('rr-logo-change', { detail: id })); };

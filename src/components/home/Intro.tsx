@@ -141,10 +141,16 @@ export default function Intro() {
               <Image className="intro__emblem" src={emblem} alt="" {...logoSize(emblem, 120)} style={logoRatio(emblem, 120)} priority onLoad={() => setImgReady(true)} />
               <span className="intro__trail" aria-hidden="true" />
             </div>
-            <div className="intro__text" aria-hidden="true">
-              <div className="intro__name"><span>Red Rocket</span></div>
-              <div className="intro__sub"><span>Realty</span><i /></div>
-            </div>
+            {logo.wordmark ? (
+              <div className="intro__text" aria-hidden="true">
+                <div className="intro__word"><Image src={logo.wordmark} alt="" {...logoSize(logo.wordmark, 96)} style={logoRatio(logo.wordmark, 96)} priority /></div>
+              </div>
+            ) : (
+              <div className="intro__text" aria-hidden="true">
+                <div className="intro__name"><span>Red Rocket</span></div>
+                <div className="intro__sub"><span>Realty</span><i /></div>
+              </div>
+            )}
           </div>
           <div className="intro__kick">Springwood · Logan · Since the 2000s</div>
         </div>

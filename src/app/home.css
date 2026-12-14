@@ -29,6 +29,9 @@ html:not([data-intro-on]) .intro { display: none; }
 .intro__text { display: grid; gap: calc(var(--eh) * .15); text-align: left; text-transform: uppercase; }
 .intro__name { font-size: calc(var(--eh) * .5); font-weight: 800; letter-spacing: -.01em; line-height: 1; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 .intro__name > span { display: block; transform: translateY(112%); }
+/* Logos whose lettering only exists as an image: the wordmark rises in as one piece. */
+.intro__word { overflow: hidden; }
+.intro__word > img { display: block; height: calc(var(--eh) * .86); width: auto; transform: translateY(112%); }
 .intro__sub { display: flex; align-items: center; gap: calc(var(--eh) * .22); font-size: calc(var(--eh) * .17); font-weight: 700; letter-spacing: .42em; line-height: 1; color: var(--grey-4); }
 .intro__sub > i { flex: 1; min-width: calc(var(--eh) * 1.3); height: 2px; background: var(--brand-red); transform-origin: left; transform: scaleX(0); }
 .intro__kick { font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--grey-3); }
@@ -44,7 +47,7 @@ html:not([data-intro-on]) .intro { display: none; }
 .intro:not([data-phase="boot"]) .intro__glow { animation: rrIntroGlow 1.8s var(--ease-out) .15s both; }
 .intro:not([data-phase="boot"]) .intro__rocket[data-ready="1"] { animation: rrIntroLaunchIn 1.15s var(--ease-out) both, rrIntroHover 3.4s ease-in-out 1.15s infinite; }
 .intro:not([data-phase="boot"]) .intro__rocket[data-ready="1"] .intro__trail { animation: rrIntroTrailIn 1.15s var(--ease-out) both; }
-.intro:not([data-phase="boot"]) .intro__name > span { animation: rrRise .9s var(--ease-out) .4s both; }
+.intro:not([data-phase="boot"]) .intro__name > span, .intro:not([data-phase="boot"]) .intro__word > img { animation: rrRise .9s var(--ease-out) .4s both; }
 .intro:not([data-phase="boot"]) .intro__sub > span { animation: rrIntroIn .8s var(--ease-out) .6s both; }
 .intro:not([data-phase="boot"]) .intro__sub > i { animation: rrIntroRule 1s var(--ease-inout) .65s both; }
 .intro:not([data-phase="boot"]) .intro__kick { animation: rrIntroIn .8s var(--ease-out) .9s both; }
