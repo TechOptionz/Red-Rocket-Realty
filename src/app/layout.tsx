@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   // Absolute base for Open Graph images and canonical links (set SITE_URL in production).
   metadataBase: new URL(process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "http://localhost:3000")),
   title: { default: "Red Rocket Realty · Springwood, Logan", template: "%s · Red Rocket Realty" },
-  description: "Red Rocket Realty is committed to the property needs of Logan residents. Buying, selling and renting across Logan for over 25 years.",
+  description: "Logan’s longest-serving and largest independent real estate agency. Buying, selling and renting across Logan since 1988.",
   icons: { icon: [{ url: "/brand/favicon.ico", sizes: "32x32" }, { url: "/brand/favicon-32.png", type: "image/png", sizes: "32x32" }, { url: "/brand/favicon-192.png", type: "image/png", sizes: "192x192" }], apple: "/brand/apple-touch-icon.png" },
 };
 

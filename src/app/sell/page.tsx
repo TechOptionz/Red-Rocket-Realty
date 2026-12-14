@@ -46,7 +46,7 @@ export default async function SellPage() {
             <div data-glow><div className="proof__n">$1.5M</div><div className="proof__k">Highest recent sale · 89 Passerine Drive, Rochedale South</div></div>
             <div data-glow><div className="proof__n">4.9<span style={{ color: "rgba(255,255,255,.85)" }}>★</span></div><div className="proof__k">RateMyAgent rating across {CONTACT.reviews} reviews</div></div>
             <div data-glow><div className="proof__n">2017 · 2019</div><div className="proof__k">Agent of the Year, Underwood</div></div>
-            <div data-glow><div className="proof__n">25+ yrs</div><div className="proof__k">Selling across Logan City</div></div>
+            <div data-glow><div className="proof__n">Est. 1988</div><div className="proof__k">Logan’s longest-serving agency</div></div>
           </div>
         </section>
 

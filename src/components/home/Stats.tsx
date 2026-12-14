@@ -32,7 +32,7 @@ export default function Stats() {
       <div className="stats">
         <div className="stat"><div className="stat__n">{v[0].toFixed(1)}</div><div className="stat__k">RateMyAgent rating</div></div>
         <div className="stat"><div className="stat__n">{Math.round(v[1])}</div><div className="stat__k">Verified reviews</div></div>
-        <div className="stat"><div className="stat__n">{Math.round(v[2])}+</div><div className="stat__k">Years serving Logan</div></div>
+        <div className="stat"><div className="stat__n">{Math.round(v[2])}</div><div className="stat__k">Years serving Logan</div></div>
         <div className="stat"><div className="stat__n">{Math.round(v[3])}</div><div className="stat__k">Local team members</div></div>
       </div>
     </section>

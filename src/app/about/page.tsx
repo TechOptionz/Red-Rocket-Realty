@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AboutClient from "./AboutClient";
 
-export const metadata: Metadata = { title: "About", description: "Logan locals for over 25 years. Red Rocket Realty is committed to the property needs of Logan residents." };
+export const metadata: Metadata = { title: "About", description: "Logan locals since 1988. Red Rocket Realty is Logan’s longest-serving and largest independent agency, committed to the property needs of Logan residents." };
 
 export default function AboutPage() {
   return (

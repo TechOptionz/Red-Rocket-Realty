@@ -44,7 +44,7 @@ const U = '/photos/uploads/'; // headshots are local copies (public/photos/uploa
 export const CONTACT = {
   name: 'Red Rocket Realty', address: '67 Springwood Road, Springwood QLD 4127', phone: '07 3340 4200', phoneHref: 'tel:+61733404200',
   email: 'sales@redrocketrealty.com.au', inspections: 'inspections@redrocketrealty.com.au', leasing: 'leasing@redrocketrealty.com.au', leasingPhone: '0439 752 326',
-  rating: 4.9, reviews: 485, years: 25,
+  rating: 4.9, reviews: 508, founded: 1988, years: new Date().getFullYear() - 1988,
   rma: 'https://www.ratemyagent.com.au/real-estate-agency/red-rocket-realty-an168/sales/reviews',
   facebook: 'https://www.facebook.com/RedRocketRealty/', instagram: 'https://www.instagram.com/redrocketrealty/', linkedin: 'https://au.linkedin.com/company/red-rocket-realty',
   form22: U + '2025/05/15052025153558-0001.pdf', logo: U + '2020/04/logo-red-rocket-realty-nav.png',
@@ -78,7 +78,7 @@ export const NAV: NavGroup[] = [
     ['Why Red Rocket manages', P.pm], ['Free rental appraisal', P.pm + '#rental-appraisal', 'Free'], ['Switch to Red Rocket', P.contact + '?topic=Property%20management'],
     ['Meet the PM team', P.team + '?dept=Property%20Management'], ['Investor insights', P.blog + '?topic=Investing'], ['Finance & lending news', P.blog + '?topic=Finance'],
     ['Routine inspections', P.team + '?dept=Inspections'], ['Email leasing', 'mailto:' + CONTACT.leasing]] },
-  { label: 'About', href: P.about, top: true, blurb: 'Logan locals for over 25 years, built on clients for life.', photo: '/photos/hero/about.jpg', items: [
+  { label: 'About', href: P.about, top: true, blurb: 'Logan locals since 1988, built on clients for life.', photo: '/photos/hero/about.jpg', items: [
     ['Our story', P.about], ['Our team', P.team], ['Directors', P.team + '?dept=Directors'], ['Reviews', P.about + '#reviews', CONTACT.rating + ' ★'],
     ['Latest news', P.blog], ['Buyer & seller guides', P.guides], ['Our office', P.contact], ['Careers & enquiries', P.contact + '?topic=Other']] },
   { label: 'Contact', href: P.contact, top: true, blurb: 'Talk to the team at 67 Springwood Road.', photo: '', items: [
@@ -216,13 +216,13 @@ export const DEPT_HELP: Record<string, string[]> = {
   'Marketing': ['Listing photography, video and copy', 'Social media and portal campaigns', 'Signboards, print and brand', 'Campaign reporting for vendors'],
 };
 const ROLE_BLURB: Record<string, (f: string) => string> = {
-  'Sales': f => `${f} works with buyers and sellers across ${AGENCY_AREAS}. From the first appraisal through open homes, negotiation and contract, ${f} is the day-to-day contact for the campaign, backed by Logan\u2019s oldest independent agency, established 1988.`,
+  'Sales': f => `${f} works with buyers and sellers across ${AGENCY_AREAS}. From the first appraisal through open homes, negotiation and contract, ${f} is the day-to-day contact for the campaign, backed by Logan\u2019s longest-serving and largest independent agency, established 1988.`,
   'Property Management': f => `${f} manages a portfolio of rental properties for Red Rocket Realty\u2019s landlords, handling tenant selection, rent reviews, maintenance and inspections so owners have one point of contact and tenants get prompt answers.`,
   'Leasing': f => `${f} is the first point of contact for renters at Red Rocket Realty, running viewings, processing applications and reference checks, and getting approved tenants signed up and moved in.`,
   'Inspections': f => `${f} carries out routine, entry and exit inspections across the rental portfolio, documenting condition with photo reports and flagging maintenance to the property managers.`,
   'Administration': f => `${f} keeps the sales team\u2019s campaigns moving: preparing contracts and listing paperwork, booking marketing and keeping vendors and buyers updated through to settlement.`,
   'Marketing': f => `${f} runs the agency\u2019s marketing, from listing photography, video and copy to social media and portal campaigns, and the Red Rocket brand across print and digital.`,
-  'Directors': f => `${f} is a director of Red Rocket Realty, Logan\u2019s oldest independent agency, leading sales campaigns across ${AGENCY_AREAS}.`,
+  'Directors': f => `${f} is a director of Red Rocket Realty, Logan\u2019s longest-serving and largest independent agency, leading sales campaigns across ${AGENCY_AREAS}.`,
 };
 export const agentBlurb = (t: Agent) => t.bio || (ROLE_BLURB[t.dept] || ROLE_BLURB['Sales'])(t.name.split(' ')[0]);
 export const agentHelp = (t: Agent) => DEPT_HELP[t.dept] || DEPT_HELP['Sales'];

@@ -131,7 +131,7 @@ export default function Hero({ onAppraise }: { onAppraise: (address: string) => 
             <span><span>Dedicated to results</span></span>
             <span><span>that are <span style={{ color: "var(--brand-red)", display: "inline" }}>out of this world.</span></span></span>
           </h1>
-          <p className="hero__lead">The local experts Logan can rely on and trust. Buying, selling and renting across Logan for over 25 years.</p>
+          <p className="hero__lead">The local experts Logan can rely on and trust. Logan’s longest-serving and largest independent agency, buying, selling and renting since 1988.</p>
         </div>
         <div className="hero__search">
           <div role="tablist" aria-label="Search mode" className="seg seg--glass">
