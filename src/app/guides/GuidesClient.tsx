@@ -7,6 +7,7 @@ import { useListings } from "@/components/ListingsProvider";
 import Crumb from "@/components/Crumb";
 import Lines from "@/components/Lines";
 import Success from "@/components/Success";
+import { FormError, Honeypot, useEnquiry } from "@/components/Enquiry";
 import Photo from "@/components/Photo";
 
 export default function GuidesClient() {
@@ -16,6 +17,10 @@ export default function GuidesClient() {
   const [active, setActive] = useState("");
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
+  /** The chosen listing id, "unlisted" for "A property not listed here", or "" for none yet. */
+  const [pick, setPick] = useState("");
+  const unlisted = pick === "unlisted";
+  const enq = useEnquiry("offer");
 
   // Footer/menu links such as "Seller guide" or "Make an offer" (?guide=buyer#offer) only change the query string, which does not
   // remount this component: follow the URL, then scroll to the hash once the right guide's sections exist.
@@ -46,6 +51,11 @@ export default function GuidesClient() {
   const set = (g: "buyer" | "seller") => { setGuide(g); setActive(""); try { history.replaceState(null, "", "?guide=" + g); } catch {} window.scrollTo({ top: 0, behavior: "smooth" }); };
   const tips = (b ? BUYER_TIPS : SELLER_TIPS).map(([title, body], i) => ({ id: "tip-" + (i + 1), n: "0" + (i + 1), title, body }));
   const listings = [...SALE, ...LAND];
+
+  // "Make an offer" on a listing page links here with ?listing=<id>: choose that listing for the visitor.
+  const fromListing = sp.get("listing") || "";
+  const known = !!fromListing && listings.some((l) => l.id === fromListing);
+  useEffect(() => { if (known) setPick(fromListing); }, [fromListing, known]);
 
   return (
     <main>
@@ -85,10 +95,17 @@ export default function GuidesClient() {
             ))}
             {b ? (
               <article id="offer" className="offer">
-                <div style={{ display: "grid", gap: 10 }}><div className="kicker">Expression of interest</div><h2 className="h3" style={{ fontSize: "clamp(1.6rem,1.1rem + 1.6vw,2.6rem)", letterSpacing: "-.025em", lineHeight: 1.08 }}>Ready to make an offer?</h2><p className="body" style={{ maxWidth: "60ch" }}>Submit a written offer online with your price, deposit, finance and settlement terms. The listing agent presents it to the seller and comes back to you.</p></div>
+                <div style={{ display: "grid", gap: 10 }}><div className="kicker">Expression of interest</div><h2 className="h3" style={{ fontSize: "clamp(1.6rem,1.1rem + 1.6vw,2.6rem)", letterSpacing: "-.025em", lineHeight: 1.08 }}>Ready to make an offer?</h2><p className="body" style={{ maxWidth: "60ch" }}>{unlisted ? "Found a home you love that isn't on the market with us? Tell us the address and your terms, and we'll approach the owner on your behalf." : "Submit a written offer online with your price, deposit, finance and settlement terms. The listing agent presents it to the seller and comes back to you."}</p></div>
                 {!sent ? (
-                  <form style={{ display: "grid", gap: 12 }} onSubmit={(e) => { e.preventDefault(); setName(String(new FormData(e.currentTarget).get("name") || "there").split(" ")[0]); setSent(true); }}>
-                    <label className="field field--sm">Property<select name="property" required defaultValue="" className="input input--md"><option value="">Choose a current listing</option>{listings.map((l) => <option key={l.id} value={l.id}>{l.address}, {l.suburb} · {l.price}</option>)}</select></label>
+                  <form style={{ display: "grid", gap: 12 }} onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); if (await enq.send(fd)) { setName(String(fd.get("name") || "there").trim().split(" ")[0]); setSent(true); } }}>
+                    <label className="field field--sm">Property<select name="listing" required value={pick} onChange={(e) => setPick(e.target.value)} className="input input--md"><option value="">Choose a current listing</option><optgroup label="Our listings">{listings.map((l) => <option key={l.id} value={l.id}>{l.address}, {l.suburb} · {l.price}</option>)}</optgroup><optgroup label="Not on this list"><option value="unlisted">A property not listed here</option></optgroup></select></label>
+                    {unlisted && (
+                      <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,200px),1fr))", alignItems: "end" }}>
+                        <label className="field field--sm">Property address<input name="address" required autoComplete="off" placeholder="Street number and name" className="input input--md" /></label>
+                        <label className="field field--sm">Suburb<input name="suburb" required autoComplete="off" className="input input--md" /></label>
+                        <label className="field field--sm"><span>Is it currently for sale? <span className="opt">(optional)</span></span><select name="on_market" defaultValue="" className="input input--md"><option value="">Choose one</option><option>Not that I know of</option><option>Yes, with another agency</option><option>Not sure</option></select></label>
+                      </div>
+                    )}
                     <div className="form-grid" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,160px),1fr))" }}>
                       <label className="field field--sm">Offer price<input name="price" required inputMode="numeric" placeholder="$" className="input input--md" /></label>
                       <label className="field field--sm">Deposit<input name="deposit" inputMode="numeric" placeholder="$" className="input input--md" /></label>
@@ -100,12 +117,14 @@ export default function GuidesClient() {
                       <label className="field field--sm">Phone<input name="phone" type="tel" required autoComplete="tel" className="input input--md" /></label>
                       <label className="field field--sm">Email<input name="email" type="email" required autoComplete="email" className="input input--md" /></label>
                     </div>
-                    <label className="field field--sm">Conditions and notes <span className="opt">(optional)</span><textarea name="notes" rows={3} placeholder="Building and pest, inclusions, anything the seller should know." className="input input--md" /></label>
+                    <label className="field field--sm"><span>Conditions and notes <span className="opt">(optional)</span></span><textarea name="notes" rows={3} placeholder="Building and pest, inclusions, anything the seller should know." className="input input--md" /></label>
                     <label className="check"><input type="checkbox" required />I understand this is an expression of interest, not a binding contract, and the agent will contact me to formalise the offer.</label>
-                    <button type="submit" className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }}>Submit expression of interest</button>
+                    <Honeypot />
+                    <FormError error={enq.error} />
+                    <button type="submit" disabled={enq.busy} className="pill pill--red" style={{ justifySelf: "start", padding: "0 28px" }}>{enq.busy ? "Sending…" : "Submit expression of interest"}</button>
                   </form>
                 ) : (
-                  <Success title="Offer received." onReset={() => setSent(false)} resetLabel="Submit another">Thanks, {name}. The listing agent will call you to confirm the details before presenting it to the seller.</Success>
+                  <Success title="Offer received." onReset={() => { setSent(false); setPick(""); }} resetLabel="Submit another">{unlisted ? <>Thanks, {name}. One of our directors will call you to talk through approaching the owner.</> : <>Thanks, {name}. The listing agent will call you to confirm the details before presenting it to the seller.</>}</Success>
                 )}
               </article>
             ) : (

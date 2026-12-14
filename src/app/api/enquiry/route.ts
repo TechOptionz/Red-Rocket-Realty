@@ -1,5 +1,5 @@
 // POST /api/enquiry: every website form posts here and is turned into an email.
-// Recipients are worked out on the server from the form type (and, for a property enquiry, from that listing's agents);
+// Recipients are worked out on the server from the form type (and, for a property enquiry or an offer, from that listing's agents);
 // the browser never supplies an address to send to.
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -71,9 +71,14 @@ export async function POST(req: Request) {
   if (error) return fail(400, error);
 
   let listing: Listing | null = null;
-  if (kind === "property") {
+  if (kind === "offer" && str("listing") === "unlisted") {
+    // An offer on a property that is not listed with us: the visitor gives the address instead of choosing a listing.
+    if (!values.address) return fail(400, "Please fill in: property address.");
+    if (!values.suburb) return fail(400, "Please fill in: suburb.");
+  } else if (kind === "property" || kind === "offer") {
     listing = (await getListing(str("listing") || ""))?.listing ?? null;
     if (!listing) return fail(404, "This listing is no longer available. " + CALL);
+    if (kind === "offer") { delete values.address; delete values.suburb; delete values.on_market; }
   }
 
   const attachments: MailAttachment[] = [];
@@ -93,7 +98,7 @@ export async function POST(req: Request) {
   if ((await recent(ipHash)) >= RATE_LIMIT) return fail(429, "Too many messages from this connection. Please try again in a few minutes. " + CALL);
 
   const recipients = recipientsFor(kind, listing);
-  const base = { form: kind, listing: listing?.id ?? null, recipients, values, ipHash };
+  const base = { form: kind, listing: listing?.id ?? (kind === "offer" ? "unlisted" : null), recipients, values, ipHash };
   const notReady = mailNotReady() || (recipients.length ? "" : "no recipient address is configured (ENQUIRIES_EMAIL)");
   if (notReady) {
     console.error("enquiry not sent:", notReady);

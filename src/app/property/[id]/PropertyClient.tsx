@@ -255,7 +255,7 @@ export default function PropertyClient({ p }: { p: Listing }) {
             <a href="#location">Location</a>
           </nav>
           <div style={{ display: "flex", gap: 8 }}>
-            {isSale ? <Link href={PAGES.guides + "?guide=buyer#offer"} className="pill pill--ghost pill--sm hide-m">Make an offer</Link> : null}
+            {isSale ? <Link href={PAGES.guides + "?guide=buyer&listing=" + encodeURIComponent(p.id) + "#offer"} className="pill pill--ghost pill--sm hide-m">Make an offer</Link> : null}
             <a href="#enquire" className="pill pill--red pill--sm" style={{ padding: "0 20px" }}>{isSold ? "Ask about this sale" : "Enquire now"}</a>
           </div>
         </div>
@@ -342,7 +342,7 @@ export default function PropertyClient({ p }: { p: Listing }) {
             {isSale && !p.underOffer && (
               <div data-reveal className="eoi">
                 <div style={{ display: "grid", gap: 6 }}><div style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-.01em" }}>Interested? Submit an expression of interest.</div><div className="small">A written offer with price, deposit, finance and settlement terms, signed online.</div></div>
-                <Link href={PAGES.guides + "?guide=buyer#offer"} className="pill pill--dark pill--md">Make an offer</Link>
+                <Link href={PAGES.guides + "?guide=buyer&listing=" + encodeURIComponent(p.id) + "#offer"} className="pill pill--dark pill--md">Make an offer</Link>
               </div>
             )}
             {isSold && (
