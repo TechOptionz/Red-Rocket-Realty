@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ADVANTAGE, CONTACT, PAGES, PHOTOS, TESTIMONIALS } from "@/data/rr-data";
+import { ADVANTAGE, CONTACT, PAGES, PHOTOS, TEAM, TESTIMONIALS } from "@/data/rr-data";
 import Crumb from "@/components/Crumb";
 import Lines from "@/components/Lines";
 import Photo from "@/components/Photo";
@@ -11,8 +11,8 @@ const TEXT = "Every buyer, seller, landlord and tenant is different, so the serv
 const MILESTONES = [
   { year: "1988", title: "Red Rocket Realty is established", body: "An independent agency serving Logan City and surrounding suburbs, today based at 67 Springwood Road." },
   { year: "2017", title: "Agent of the Year, Underwood", body: "Parnam Singh Heir named Agent of the Year for Underwood, repeated in 2019." },
-  { year: "2025", title: "First National Rochedale team joins", body: "Frances Fernandez, Teresa Stewart, Tony and Alexandra Fernandez bring a decade of Rochedale and Mt Gravatt experience." },
-  { year: "Today", title: "19 people, 485 reviews, 4.9 stars", body: "Sales, property management, leasing and inspections under one roof." },
+  { year: "2025", title: "First National Rochedale team joins", body: "Frances Fernandez, Teresa Stewart and Tony Fernandez bring a decade of Rochedale and Mt Gravatt experience." },
+  { year: "Today", title: `${TEAM.length} people, ${CONTACT.reviews} reviews, ${CONTACT.rating} stars`, body: "Sales, property management, leasing and inspections under one roof." },
 ];
 const KINDS = ["All", "Sellers", "Buyers", "Landlords"];
 const OFFICE = [
